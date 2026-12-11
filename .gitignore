@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables (keep .env.example)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+
+# Python / ML artifacts
+__pycache__/
+*.pyc
+ml/phone_detector/runs/
+ml/phone_detector/dataset/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+# Custom YOLO Mobile Phone Detection Dataset Configuration
+# Negative examples (calculators, remotes, power banks) should be placed in images/train and images/val
+# with EMPTY .txt label files in labels/train and labels/val so YOLO learns them as hard negatives.
+
+path: ./dataset
+train: images/train
+val: images/val
+test: images/test
+
+nc: 1
+names:
+  0: mobile_phone
