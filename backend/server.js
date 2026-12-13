@@ -62,16 +62,27 @@ app.use("/api", async (req, res, next) => {
 });
 
 // API Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/academic", academicRoutes);
-app.use("/api/students", studentMgmtRoutes);
-app.use("/api/ai", aiRoutes);
-app.use("/api", resultsRoutes);
-app.use("/api", proctoringRoutes);
-app.use("/api", attemptRoutes);
-app.use("/api", questionRoutes);
-app.use("/api/exams", examRoutes);
+const routeModules = [
+  ["/api/auth", authRoutes],
+  ["/api/admin", adminRoutes],
+  ["/api/academic", academicRoutes],
+  ["/api/students", studentMgmtRoutes],
+  ["/api/ai", aiRoutes],
+  ["/api", resultsRoutes],
+  ["/api", proctoringRoutes],
+  ["/api", attemptRoutes],
+  ["/api", questionRoutes],
+  ["/api/exams", examRoutes],
+];
+
+for (const [mountPath, mod] of routeModules) {
+  const handler = typeof mod === "function" ? mod : mod && mod.default;
+  if (typeof handler !== "function") {
+    console.error(`[Routes] Invalid handler for ${mountPath}: typeof=${typeof mod}, keys=${mod ? Object.keys(mod).join(",") : "none"}`);
+    continue;
+  }
+  app.use(mountPath, handler);
+}
 
 if (require.main === module) {
   mongoose
