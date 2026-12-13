@@ -19,8 +19,46 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
-app.get("/", (req, res) => {
-  res.json({ message: "CampusOS Exam Engine API is running" });
+let dbConnectPromise = null;
+
+function connectToDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    return Promise.resolve(mongoose.connection);
+  }
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) {
+    return Promise.reject(new Error("MONGO_URI environment variable is not set."));
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(mongoUri, { serverSelectionTimeoutMS: 5000 })
+      .then((conn) => conn)
+      .catch((error) => {
+        dbConnectPromise = null;
+        throw error;
+      });
+  }
+  return dbConnectPromise;
+}
+
+app.get(["/", "/api", "/api/health"], (req, res) => {
+  res.json({
+    message: "CampusOS Exam Engine API is running",
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
+});
+
+// Ensure MongoDB is connected before handling API requests (needed for serverless runtimes)
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectToDatabase();
+    next();
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+    res.status(503).json({
+      message: "Database unavailable. Please check MONGO_URI configuration.",
+    });
+  }
 });
 
 // API Routes
