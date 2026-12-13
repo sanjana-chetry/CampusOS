@@ -1,4 +1,3 @@
-const { PDFParse } = require("pdf-parse");
 const Exam = require("../models/Exam");
 const Question = require("../models/Question");
 
@@ -7,6 +6,7 @@ const Question = require("../models/Question");
  */
 async function extractTextFromPdf(buffer) {
   try {
+    const { PDFParse } = require("pdf-parse");
     const uint8Data = new Uint8Array(buffer);
     const parser = new PDFParse(uint8Data);
     await parser.load();
